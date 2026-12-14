@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Would You Rather? - Viral Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-10 max-w-lg w-full text-white text-center">
+        
+        <!-- Header -->
+        <h1 class="text-3xl sm:text-4xl font-extrabold mb-2 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-pink-400">
+            Would You Rather? 🔥
+        </h1>
+        <p class="text-gray-300 text-sm mb-8">சரியானதைத் தேர்ந்தெடு, உலகம் என்ன நினைக்குது பாரு!</p>
+
+        <!-- Question Box -->
+        <div id="question-container" class="mb-8">
+            <h2 id="question-text" class="text-xl sm:text-2xl font-semibold mb-6 leading-relaxed">
+                கேள்வி லோட் ஆகிறது...
+            </h2>
+
+            <!-- Options / Results Grid -->
+            <div id="options-container" class="space-y-4">
+                <!-- Option A -->
+                <button onclick="selectOption(0)" id="btn-0" class="w-full p-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 font-bold text-lg shadow-lg transition transform active:scale-95 flex flex-col items-center justify-center relative overflow-hidden">
+                    <span id="text-0">ஆப்ஷன் A</span>
+                    <div id="bar-0" class="absolute left-0 top-0 bottom-0 bg-black/20 w-0 transition-all duration-500 -z-0"></div>
+                </button>
+
+                <!-- Option B -->
+                <button onclick="selectOption(1)" id="btn-1" class="w-full p-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 font-bold text-lg shadow-lg transition transform active:scale-95 flex flex-col items-center justify-center relative overflow-hidden">
+                    <span id="text-1">ஆப்ஷன் B</span>
+                    <div id="bar-1" class="absolute left-0 top-0 bottom-0 bg-black/20 w-0 transition-all duration-500 -z-0"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Next Button -->
+        <button id="next-btn" onclick="nextQuestion()" class="hidden w-full py-3 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-extrabold rounded-2xl shadow-lg transition text-lg">
+            அடுத்த கேள்வி ➡️
+        </button>
+
+    </div>
+
+    <script>
+        // கேள்விகள் பட்டியல் (Questions Array)
+        const questions = [
+            {
+                optionA: "எப்போதும் பாட்டுப் பாடிக்கொண்டே பேசுவது 🎤",
+                optionB: "எப்போதும் பின்னோக்கி நடந்து செல்வது 🚶‍♂️",
+            },
+            {
+                optionA: "சூப்பர் ஹீரோவாக மாறுவது (ஆனால் உங்களால் பறக்க முடியாது) 🦸‍♂️",
+                optionB: "விலங்குகளுடன் பேச முடியும் (ஆனால் அவை உங்களை வெறுக்கும்) 🐕",
+            },
+            {
+                optionA: "இன்டர்நெட் இல்லாமல் ஒரு வருடம் வாழ்வது 📵",
+                optionB: "குளிப்பதையே வாழ்நாள் முழுவதும் நிறுத்துவது 🚿",
+            },
+            {
+                optionA: "உங்களின் ரகசிய பிரவுசிங் ஹிஸ்டரி (Browsing History) அம்மாவிற்குத் தெரிவது mom",
+                optionB: "உங்கள் ஃபோனில் உள்ள எல்லாப் படங்களையும் ஊர் உலகத்திற்கு காட்டுவது 📸",
+            },
+            {
+                optionA: "எப்போதும் கோடைகாலத்திலேயே (வெப்பம்) கஷ்டப்படுவது ☀️",
+                optionB: "எப்போதும் குளிர்காலத்தில் (உறைபனி) நடுங்குவது ❄️",
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let answered = false;
+
+        const questionText = document.getElementById("question-text");
+        const btn0 = document.getElementById("btn-0");
+        const btn1 = document.getElementById("btn-1");
+        const text0 = document.getElementById("text-0");
+        const text1 = document.getElementById("text-1");
+        const bar0 = document.getElementById("bar-0");
+        const bar1 = document.getElementById("bar-1");
+        const nextBtn = document.getElementById("next-btn");
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.add("hidden");
+            
+            const q = questions[currentQuestionIndex];
+            text0.innerText = q.optionA;
+            text1.innerText = q.optionB;
+
+            // Reset styles & bars
+            bar0.style.width = "0%";
+            bar1.style.width = "0%";
+            btn0.disabled = false;
+            btn1.disabled = false;
+            
+            text0.innerHTML = q.optionA;
+            text1.innerHTML = q.optionB;
+        }
+
+        function selectOption(choice) {
+            if (answered) return;
+            answered = true;
+
+            // Disable buttons after selection
+            btn0.disabled = true;
+            btn1.disabled = true;
+
+            // Generate random percentages (e.g., 65% vs 35%)
+            const percentA = Math.floor(Math.random() * 60) + 20; // 20% to 80%
+            const percentB = 100 - percentA;
+
+            // Show bars
+            bar0.style.width = percentA + "%";
+            bar1.style.width = percentB + "%";
+
+            // Show percentages on buttons
+            text0.innerHTML += `<br><span class="text-2xl font-black mt-1">${percentA}%</span>`;
+            text1.innerHTML += `<br><span class="text-2xl font-black mt-1">${percentB}%</span>`;
+
+            // Show Next Button
+            nextBtn.classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= questions.length) {
+                currentQuestionIndex = 0; // Loop back to start
+            }
+            loadQuestion();
+        }
+
+        // Initial Load
+        loadQuestion();
+    </script>
+</body>
+</html>

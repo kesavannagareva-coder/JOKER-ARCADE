@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOKER ARCADE | Free Instant Browser Mini-Games</title>
+    <meta name="description" content="Play free, instant-loading HTML5 arcade and puzzle games directly in your browser. Featuring Neon Stack, Cosmic Merge, and more!">
+    
+    <!-- Google Fonts: Orbitron & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        cyberBg: '#060813',
+                        cyberCard: '#0d1226',
+                        neonCyan: '#00f3ff',
+                        neonPink: '#ff007f',
+                        neonPurple: '#9d00ff',
+                        neonGold: '#ffea00',
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 20px rgba(0, 243, 255, 0.35)',
+                        'neon-pink': '0 0 20px rgba(255, 0, 127, 0.35)',
+                        'neon-purple': '0 0 20px rgba(157, 0, 255, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cyberpunk Scrollbar & Ambient Background Effects */
+        body {
+            background-color: #060813;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(255, 0, 127, 0.08) 0%, transparent 40%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #e2e8f0;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060813;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f3ff;
+        }
+
+        /* Subtle Neon Text Glow */
+        .glow-text-cyan {
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.7), 0 0 28px rgba(0, 243, 255, 0.35);
+        }
+        .glow-text-pink {
+            text-shadow: 0 0 12px rgba(255, 0, 127, 0.7), 0 0 28px rgba(255, 0, 127, 0.35);
+        }
+
+        /* Card Hover Lift & Border Glow */
+        .arcade-card {
+            transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+        .arcade-card:hover {
+            transform: translateY(-6px);
+        }
+
+        /* Floating Animation for Preview Art */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Modal Backdrop Transition */
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-box {
+            transform: scale(0.94);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.open .modal-box {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-neonCyan selection:text-cyberBg">
+
+    <!-- =====================================================================
+         1. TOP NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-cyberBg/85 backdrop-blur-md border-b border-cyan-500/20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Brand Logo -->
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonCyan via-blue-600 to-neonPink p-0.5 shadow-neon-cyan group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-cyberBg rounded-[10px] flex items-center justify-center">
+                        <!-- Custom Arcade Joystick SVG Icon -->
+                        <svg class="w-6 h-6 text-neonCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                            <line x1="6" y1="12" x2="10" y2="12"></line>
+                            <line x1="8" y1="10" x2="8" y2="14"></line>
+                            <circle cx="15" cy="11" r="1" fill="#ff007f" stroke="none"></circle>
+                            <circle cx="18" cy="13" r="1" fill="#00f3ff" stroke="none"></circle>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <span class="font-orbitron font-black text-xl sm:text-2xl tracking-wider text-white glow-text-cyan">
+                        JOKER <span class="text-neonPink glow-text-pink">ARCADE</span>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Navigation & AdSense Compliance Links -->
+            <nav class="flex items-center gap-2 sm:gap-5 text-sm sm:text-base font-semibold tracking-wider uppercase">
+                <a href="#games-section" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonCyan transition-colors">Games</a>
+                <button onclick="openModal('about-modal')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonCyan transition-colors cursor-pointer">About</button>
+                <button onclick="openModal('privacy-modal')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonPink transition-colors cursor-pointer">Privacy Policy</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. MAIN CONTENT AREA
+    ====================================================================== -->
+    <main class="flex-grow">
+        
+        <!-- HERO BANNER -->
+        <section class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-8 sm:pt-14 sm:pb-12 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-neonCyan text-xs sm:text-sm font-bold tracking-widest uppercase mb-5 shadow-neon-cyan">
+                <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
+                Instant Play • Zero Downloads • 100% Free
+            </div>
+
+            <h1 class="font-orbitron font-black text-3xl sm:text-5xl md:text-6xl tracking-tight text-white mb-4 leading-tight">
+                NEXT-GEN <span class="bg-gradient-to-r from-neonCyan via-purple-400 to-neonPink bg-clip-text text-transparent">HTML5 MINI-GAMES</span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-xl font-medium leading-relaxed mb-8">
+                Dive into addictive reflex challenges and cosmic physics puzzles engineered for desktop and mobile browsers. Pick a game below and beat the high score!
+            </p>
+
+            <!-- CATEGORY FILTER TABS -->
+            <div id="games-section" class="inline-flex flex-wrap justify-center gap-2 sm:gap-3 p-1.5 rounded-2xl bg-cyberCard/90 border border-slate-700/60 backdrop-blur-md">
+                <button onclick="filterGames('all')" data-filter="all" class="filter-btn active px-5 py-2.5 rounded-xl font-orbitron text-xs sm:text-sm font-bold tracking-wider uppercase transition-all bg-neonCyan text-cyberBg shadow-neon-cyan cursor-pointer">
+                    All Games (4)
+                </button>
+                <button onclick="filterGames('action')" data-filter="action" class="filter-btn px-5 py-2.5 rounded-xl font-orbitron text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-slate-300 hover:text-white cursor-pointer">
+                    Action
+                </button>
+                <button onclick="filterGames('puzzle')" data-filter="puzzle" class="filter-btn px-5 py-2.5 rounded-xl font-orbitron text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-slate-300 hover:text-white cursor-pointer">
+                    Puzzle
+                </button>
+            </div>
+        </section>
+
+        <!-- RESPONSIVE GAME CARD GRID -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8" id="game-grid">
+
+                <!-- =========================================================
+                     GAME CARD 1: NEON STACK (ACTION)
+                ========================================================== -->
+                <article data-category="action" class="game-card arcade-card bg-cyberCard/90 border border-cyan-500/30 hover:border-neonCyan hover:shadow-neon-cyan rounded-3xl overflow-hidden flex flex-col justify-between backdrop-blur-sm">
+                    <!-- Custom Animated SVG Tower Preview Art -->
+                    <div class="relative h-52 sm:h-60 w-full bg-gradient-to-b from-[#0b132b] to-[#05070f] flex items-center justify-center overflow-hidden border-b border-cyan-500/20">
+                        <!-- Background Cyber Grid -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(#00f3ff 1px, transparent 1px), linear-gradient(90deg, #00f3ff 1px, transparent 1px); background-size: 24px 24px;"></div>
+                        
+                        <!-- Category Badge -->
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-cyan-500/20 border border-neonCyan/50 text-neonCyan font-orbitron text-xs font-bold tracking-widest uppercase">
+                            Action • Reflex
+                        </span>
+
+                        <!-- Live Saved High Score Badge (Reads from localStorage if played!) -->
+                        <span id="badge-neon-best" class="hidden absolute top-4 right-4 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/50 text-neonGold font-orbitron text-xs font-bold tracking-wider">
+                            BEST: 0
+                        </span>
+
+                        <!-- Custom SVG Neon Tower Artwork -->
+                        <svg class="w-56 h-44 animate-float drop-shadow-[0_0_15px_rgba(0,243,255,0.6)]" viewBox="0 0 240 180" fill="none">
+                            <!-- Sliding Top Block -->
+                            <rect x="65" y="24" width="90" height="18" rx="4" fill="#ffea00" stroke="#ffffff" stroke-width="1.5"/>
+                            <line x1="65" y1="45" x2="65" y2="62" stroke="#ffea00" stroke-dasharray="3 3" stroke-width="1.2"/>
+                            <line x1="155" y1="45" x2="155" y2="62" stroke="#ffea00" stroke-dasharray="3 3" stroke-width="1.2"/>
+                            
+                            <!-- Falling Sliced Debris -->
+                            <g transform="translate(168, 56) rotate(22)">
+                                <rect x="0" y="0" width="24" height="16" rx="3" fill="#ff007f" opacity="0.85"/>
+                            </g>
+
+                            <!-- Stacked Neon Blocks -->
+                            <rect x="75" y="54" width="90" height="18" rx="4" fill="url(#gradPink)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.2"/>
+                            <rect x="68" y="75" width="104" height="18" rx="4" fill="url(#gradPink)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.2"/>
+                            <rect x="60" y="96" width="120" height="18" rx="4" fill="url(#gradCyan)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.2"/>
+                            <rect x="52" y="117" width="136" height="18" rx="4" fill="url(#gradCyan)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.2"/>
+                            <rect x="45" y="138" width="150" height="22" rx="4" fill="url(#gradCyan)" stroke="#00f3ff" stroke-width="1.5"/>
+
+                            <!-- Sparks -->
+                            <circle cx="58" cy="52" r="2.5" fill="#ffea00"/>
+                            <circle cx="176" cy="48" r="2" fill="#00f3ff"/>
+                            <circle cx="185" cy="82" r="2.5" fill="#ff007f"/>
+
+                            <defs>
+                                <linearGradient id="gradCyan" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#00f3ff"/>
+                                    <stop offset="100%" stop-color="#0066ff"/>
+                                </linearGradient>
+                                <linearGradient id="gradPink" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#ff007f"/>
+                                    <stop offset="100%" stop-color="#9d00ff"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div class="p-6 sm:p-7 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h2 class="font-orbitron font-bold text-2xl text-white mb-2 tracking-wide">NEON STACK</h2>
+                            <p class="text-slate-300 text-base leading-relaxed mb-4">
+                                Test your timing and precision! Drop glowing cyber-blocks onto the tower—overhanging edges slice away, while pixel-perfect combos expand your platform and shift neon themes.
+                            </p>
+
+                            <!-- How to Play Box -->
+                            <div class="bg-cyberBg/80 border border-slate-800 rounded-2xl p-3.5 mb-6">
+                                <div class="text-xs font-orbitron font-bold text-neonCyan uppercase tracking-wider mb-1">How to Play</div>
+                                <p class="text-sm text-slate-400">
+                                    <strong class="text-slate-200">Tap, Click, or Press Space</strong> when the sliding block aligns directly over the tower below. Chain consecutive <span class="text-neonGold font-semibold">PERFECT!</span> drops to widen your block.
+                                </p>
+                            </div>
+                        </div>
+
+                        <a href="neon_stack.html" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-neonCyan to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-cyberBg font-orbitron font-black text-sm sm:text-base tracking-widest uppercase text-center shadow-neon-cyan transition-all flex items-center justify-center gap-2">
+                            <span>PLAY NOW</span>
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- =========================================================
+                     GAME CARD 2: COSMIC MERGE (PUZZLE)
+                ========================================================== -->
+                <article data-category="puzzle" class="game-card arcade-card bg-cyberCard/90 border border-purple-500/30 hover:border-neonPink hover:shadow-neon-pink rounded-3xl overflow-hidden flex flex-col justify-between backdrop-blur-sm">
+                    <!-- Custom Animated SVG Planet Merge Preview Art -->
+                    <div class="relative h-52 sm:h-60 w-full bg-gradient-to-b from-[#130b29] to-[#05060f] flex items-center justify-center overflow-hidden border-b border-purple-500/20">
+                        <!-- Starfield Dots -->
+                        <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+                        <!-- Category Badge -->
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-pink-500/20 border border-neonPink/50 text-neonPink font-orbitron text-xs font-bold tracking-widest uppercase">
+                            Puzzle • Physics
+                        </span>
+
+                        <!-- Live Saved High Score Badge -->
+                        <span id="badge-cosmic-best" class="hidden absolute top-4 right-4 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/50 text-neonGold font-orbitron text-xs font-bold tracking-wider">
+                            BEST: 0
+                        </span>
+
+                        <!-- Custom SVG Celestial Planets Artwork -->
+                        <svg class="w-60 h-44 animate-float drop-shadow-[0_0_18px_rgba(255,0,127,0.45)]" viewBox="0 0 240 180" fill="none">
+                            <!-- Glass Jar Outline -->
+                            <path d="M55 25 L55 150 Q55 162 67 162 L173 162 Q185 162 185 150 L185 25" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="2.5" fill="rgba(15,23,42,0.4)"/>
+                            <!-- Danger Line -->
+                            <line x1="60" y1="45" x2="180" y2="45" stroke="#fb7185" stroke-dasharray="5 5" stroke-width="1.5"/>
+
+                            <!-- Radiant Sun (Bottom Right) -->
+                            <circle cx="142" cy="124" r="32" fill="url(#sunGrad)"/>
+                            <circle cx="142" cy="124" r="38" stroke="#fde047" stroke-opacity="0.35" stroke-width="3"/>
+
+                            <!-- Saturn with Rings (Bottom Left) -->
+                            <g transform="translate(88, 130) rotate(-18)">
+                                <ellipse cx="0" cy="0" rx="32" ry="8" stroke="#fef08a" stroke-width="3.5" fill="none"/>
+                                <circle cx="0" cy="0" r="20" fill="url(#saturnGrad)"/>
+                                <path d="M-32 0 A32 8 0 0 0 32 0" stroke="#fef08a" stroke-width="3.5" fill="none"/>
+                            </g>
+
+                            <!-- Earth (Top Center) -->
+                            <circle cx="118" cy="82" r="18" fill="#0284c7"/>
+                            <circle cx="113" cy="78" r="6" fill="#22c55e"/>
+                            <circle cx="124" cy="86" r="5" fill="#22c55e"/>
+
+                            <!-- Dropping Moon -->
+                            <line x1="120" y1="10" x2="120" y2="55" stroke="#38bdf8" stroke-dasharray="3 3" stroke-width="1.2"/>
+                            <circle cx="120" cy="24" r="10" fill="#cbd5e1"/>
+
+                            <defs>
+                                <radialGradient id="sunGrad" cx="35%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="45%" stop-color="#fde047"/>
+                                    <stop offset="100%" stop-color="#f97316"/>
+                                </radialGradient>
+                                <radialGradient id="saturnGrad" cx="35%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="100%" stop-color="#ca8a04"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <!-- Card Content -->
+                    <div class="p-6 sm:p-7 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h2 class="font-orbitron font-bold text-2xl text-white mb-2 tracking-wide">COSMIC MERGE</h2>
+                            <p class="text-slate-300 text-base leading-relaxed mb-4">
+                                Drop and combine matching celestial bodies inside a zero-leak containment jar! Evolve tiny Asteroids into Moons, Earth, Saturn, Jupiter, and trigger a massive Sun Supernova.
+                            </p>
+
+                            <!-- How to Play Box -->
+                            <div class="bg-cyberBg/80 border border-slate-800 rounded-2xl p-3.5 mb-6">
+                                <div class="text-xs font-orbitron font-bold text-neonPink uppercase tracking-wider mb-1">How to Play</div>
+                                <p class="text-sm text-slate-400">
+                                    <strong class="text-slate-200">Move Mouse / Touch</strong> (or <strong class="text-slate-200">A / D</strong>) to aim and <strong class="text-slate-200">Click / Space</strong> to drop. Keep planets below the dashed <span class="text-rose-400 font-semibold">Danger Line</span>!
+                                </p>
+                            </div>
+                        </div>
+
+                        <a href="cosmic_merge.html" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-orbitron font-black text-sm sm:text-base tracking-widest uppercase text-center shadow-neon-pink transition-all flex items-center justify-center gap-2">
+                            <span>PLAY NOW</span>
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- =========================================================
+                     COMING SOON CARD 1: GRAVITY DASH (ACTION)
+                ========================================================== -->
+                <article data-category="action" class="game-card arcade-card bg-cyberCard/50 border border-slate-800 hover:border-purple-500/40 rounded-3xl overflow-hidden flex flex-col justify-between opacity-85 hover:opacity-100">
+                    <div class="relative h-44 w-full bg-gradient-to-br from-slate-900 to-cyberBg flex flex-col items-center justify-center border-b border-slate-800">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 font-orbitron text-xs font-bold tracking-widest uppercase">
+                            Action • Runner
+                        </span>
+                        <div class="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mb-2 text-purple-400">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                        </div>
+                        <span class="font-orbitron text-xs font-bold tracking-widest text-purple-400 uppercase">In Development</span>
+                    </div>
+
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-orbitron font-bold text-xl text-slate-200 mb-2">GRAVITY DASH</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                                Flip gravity along a high-speed horizon line to dodge laser gates and plasma spikes in this rhythm-driven cyber runner.
+                            </p>
+                        </div>
+                        <button disabled class="w-full py-3 px-5 rounded-2xl bg-slate-800/80 border border-slate-700 text-slate-500 font-orbitron font-bold text-xs tracking-widest uppercase cursor-not-allowed">
+                            COMING SOON
+                        </button>
+                    </div>
+                </article>
+
+                <!-- =========================================================
+                     COMING SOON CARD 2: CYBER HEXA (PUZZLE)
+                ========================================================== -->
+                <article data-category="puzzle" class="game-card arcade-card bg-cyberCard/50 border border-slate-800 hover:border-cyan-500/40 rounded-3xl overflow-hidden flex flex-col justify-between opacity-85 hover:opacity-100">
+                    <div class="relative h-44 w-full bg-gradient-to-br from-slate-900 to-cyberBg flex flex-col items-center justify-center border-b border-slate-800">
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 font-orbitron text-xs font-bold tracking-widest uppercase">
+                            Puzzle • Strategy
+                        </span>
+                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-2 text-neonCyan">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            </svg>
+                        </div>
+                        <span class="font-orbitron text-xs font-bold tracking-widest text-neonCyan uppercase">In Development</span>
+                    </div>
+
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-orbitron font-bold text-xl text-slate-200 mb-2">CYBER HEXA</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                                Fit glowing geometric clusters onto a hexagonal neon grid to clear multi-directional lines and trigger chain multipliers.
+                            </p>
+                        </div>
+                        <button disabled class="w-full py-3 px-5 rounded-2xl bg-slate-800/80 border border-slate-700 text-slate-500 font-orbitron font-bold text-xs tracking-widest uppercase cursor-not-allowed">
+                            COMING SOON
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         3. FOOTER WITH POLICY & COPYRIGHT LINKS
+    ====================================================================== -->
+    <footer class="bg-cyberCard/90 border-t border-slate-800/80 py-8 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-orbitron font-bold text-white tracking-wider">JOKER <span class="text-neonPink">ARCADE</span></span>
+                <span>&copy; <span id="year"></span> All Rights Reserved.</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-6 font-semibold">
+                <button onclick="openModal('about-modal')" class="hover:text-neonCyan transition-colors cursor-pointer">About Us</button>
+                <button onclick="openModal('privacy-modal')" class="hover:text-neonPink transition-colors cursor-pointer">Privacy Policy</button>
+                <a href="mailto:contact@jokerarcade.example.com" class="hover:text-neonCyan transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         4. MODAL POPUPS (ABOUT & PRIVACY POLICY FOR ADSENSE COMPLIANCE)
+    ====================================================================== -->
+    
+    <!-- ABOUT MODAL -->
+    <div id="about-modal" class="modal-overlay fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'about-modal')">
+        <div class="modal-box bg-cyberCard border border-neonCyan/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-neon-cyan relative">
+            <button onclick="closeModal('about-modal')" aria-label="Close About Modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-800 hover:bg-neonCyan hover:text-cyberBg text-slate-300 flex items-center justify-center font-bold transition-colors cursor-pointer">
+                ✕
+            </button>
+            <h3 class="font-orbitron font-black text-2xl text-neonCyan mb-3 tracking-wide">ABOUT JOKER ARCADE</h3>
+            <div class="space-y-3 text-slate-300 text-base leading-relaxed">
+                <p>
+                    Welcome to <strong class="text-white">Joker Arcade</strong>, an independent web gaming portal dedicated to fast, lightweight, and addictive HTML5 mini-games.
+                </p>
+                <p>
+                    Every title on our platform is crafted using modern web technologies—including HTML5 Canvas, Matter.js physics, and procedural Web Audio synthesis—so you can enjoy smooth 60fps gameplay without installing apps or plugins.
+                </p>
+                <p>
+                    New arcade and puzzle titles are added regularly. Bookmark this page and challenge your friends to beat your local high scores!
+                </p>
+            </div>
+            <button onclick="closeModal('about-modal')" class="mt-6 w-full py-3 rounded-xl bg-neonCyan text-cyberBg font-orbitron font-bold text-sm tracking-wider uppercase cursor-pointer">
+                Back to Games
+            </button>
+        </div>
+    </div>
+
+    <!-- PRIVACY POLICY MODAL -->
+    <div id="privacy-modal" class="modal-overlay fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'privacy-modal')">
+        <div class="modal-box bg-cyberCard border border-neonPink/40 rounded-3xl max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-neon-pink relative">
+            <button onclick="closeModal('privacy-modal')" aria-label="Close Privacy Policy Modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-800 hover:bg-neonPink hover:text-white text-slate-300 flex items-center justify-center font-bold transition-colors cursor-pointer">
+                ✕
+            </button>
+            <h3 class="font-orbitron font-black text-2xl text-neonPink mb-3 tracking-wide">PRIVACY POLICY</h3>
+            <div class="space-y-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Last Updated: 2026</p>
+                <p>
+                    At <strong class="text-white">Joker Arcade</strong>, we respect your privacy and are committed to protecting any information collected while you play our browser games.
+                </p>
+                <h4 class="font-orbitron font-bold text-white text-sm uppercase pt-2">1. Local Storage & Game Data</h4>
+                <p>
+                    Our games use your browser's <code class="text-neonCyan">localStorage</code> solely to save your personal high scores and sound preferences locally on your device. We do not collect or store personal gameplay profiles on external servers.
+                </p>
+                <h4 class="font-orbitron font-bold text-white text-sm uppercase pt-2">2. Third-Party Advertising (Google AdSense)</h4>
+                <p>
+                    We may use third-party advertising partners such as Google AdSense to serve ads when you visit our website. Google uses cookies (including the DoubleClick cookie) to serve ads based on your prior visits to this or other websites. You may opt out of personalized advertising by visiting Google's Ads Settings.
+                </p>
+                <h4 class="font-orbitron font-bold text-white text-sm uppercase pt-2">3. Consent</h4>
+                <p>
+                    By using our website and playing our games, you hereby consent to our Privacy Policy and agree to its terms.
+                </p>
+            </div>
+            <button onclick="closeModal('privacy-modal')" class="mt-6 w-full py-3 rounded-xl bg-neonPink text-white font-orbitron font-bold text-sm tracking-wider uppercase cursor-pointer">
+                I Understand
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. JAVASCRIPT: FILTERING, MODALS & LIVE HIGH SCORE SYNC
+    ====================================================================== -->
+    <script>
+        // Set dynamic copyright year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Sync saved high scores from Neon Stack & Cosmic Merge if available in localStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const neonBest = parseInt(localStorage.getItem('neon_stack_best') || '0', 10);
+                if (neonBest > 0) {
+                    const badge = document.getElementById('badge-neon-best');
+                    badge.textContent = `BEST: ${neonBest}`;
+                    badge.classList.remove('hidden');
+                }
+
+                const cosmicBest = parseInt(localStorage.getItem('cosmic_merge_best') || '0', 10);
+                if (cosmicBest > 0) {
+                    const badge = document.getElementById('badge-cosmic-best');
+                    badge.textContent = `BEST: ${cosmicBest}`;
+                    badge.classList.remove('hidden');
+                }
+            } catch (e) {
+                // Ignore storage access errors in restricted iframes
+            }
+        });
+
+        // Category Filter Logic ('all', 'action', 'puzzle')
+        function filterGames(category) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('bg-neonCyan', 'text-cyberBg', 'shadow-neon-cyan');
+                    btn.classList.remove('text-slate-300');
+                } else {
+                    btn.classList.remove('bg-neonCyan', 'text-cyberBg', 'shadow-neon-cyan');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+
+            const cards = document.querySelectorAll('.game-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Modal Controls
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function closeModalOnBackdrop(event, modalId) {
+            if (event.target.id === modalId) {
+                closeModal(modalId);
+            }
+        }
+
+        // Close modals on Escape key
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('about-modal');
+                closeModal('privacy-modal');
+            }
+        });
+    </script>
+</body>
+</html>

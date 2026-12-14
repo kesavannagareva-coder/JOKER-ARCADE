@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cosmic Merge - Celestial Physics Puzzle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Matter.js 2D Rigid Body Physics Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <style>
+        /* ==========================================================================
+           BASE RESET & DEEP SPACE THEME
+        ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 20%, #111836 0%, #070a19 60%, #03040b 100%);
+            font-family: 'Rajdhani', sans-serif;
+            color: #e2e8f0;
+            touch-action: none;
+        }
+
+        #app-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            cursor: crosshair;
+        }
+
+        /* ==========================================================================
+           TOP HUD BAR (SCORE, NEXT PREVIEW, AUDIO CONTROL)
+        ========================================================================== */
+        .top-hud {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(94vw, 520px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .hud-panel {
+            background: rgba(13, 20, 46, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-radius: 16px;
+            padding: 8px 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(56, 189, 248, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hud-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .hud-score-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.35rem, 4vw, 1.85rem);
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+            line-height: 1.1;
+            transition: transform 0.12s ease;
+        }
+
+        .hud-score-val.pop {
+            transform: scale(1.18);
+            color: #fde047;
+        }
+
+        .hud-best-sub {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #38bdf8;
+            letter-spacing: 1px;
+        }
+
+        .next-panel {
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+        }
+
+        .next-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .next-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        #nextCanvas {
+            position: static;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(5, 8, 22, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .icon-btn {
+            pointer-events: auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(13, 20, 46, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        .icon-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            transform: scale(1.06);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* ==========================================================================
+           BOTTOM EVOLUTION PROGRESSION BAR
+        ========================================================================== */
+        .evolution-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(96vw, 540px);
+            background: rgba(11, 16, 38, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 999px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(8px);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .evo-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            opacity: 0.45;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .evo-item.unlocked {
+            opacity: 1;
+        }
+
+        .evo-item canvas {
+            position: static;
+            width: 24px;
+            height: 24px;
+        }
+
+        .evo-arrow {
+            font-size: 0.75rem;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           GAME OVER MODAL OVERLAY
+        ========================================================================== */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 5, 14, 0.78);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: linear-gradient(160deg, rgba(17, 25, 56, 0.95) 0%, rgba(9, 13, 30, 0.98) 100%);
+            border: 1px solid rgba(244, 63, 94, 0.55);
+            border-radius: 26px;
+            padding: 30px 36px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(244, 63, 94, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.04);
+            transform: scale(0.92);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-backdrop.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fb7185;
+            text-shadow: 0 0 18px rgba(244, 63, 94, 0.7);
+            margin-bottom: 6px;
+        }
+
+        .modal-subtitle {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            margin-bottom: 22px;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat-box {
+            background: rgba(5, 8, 22, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .stat-box.full {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .stat-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .new-record-pill {
+            display: none;
+            background: rgba(250, 204, 21, 0.16);
+            border: 1px solid #facc15;
+            color: #fde047;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin: 0 auto 16px auto;
+            width: fit-content;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+        }
+
+        .play-again-btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #0ea5e9 0%, #6366f1 100%);
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 24px rgba(14, 165, 233, 0.55);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px rgba(99, 102, 241, 0.8);
+        }
+
+        .play-again-btn:active {
+            transform: scale(0.97);
+        }
+
+        @media (max-width: 480px) {
+            .hud-panel {
+                padding: 6px 11px;
+            }
+            .evo-item canvas {
+                width: 20px;
+                height: 20px;
+            }
+            .evo-arrow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <!-- Top HUD -->
+    <div class="top-hud">
+        <div class="hud-panel">
+            <span class="hud-label">Score</span>
+            <div class="hud-score-val" id="score-display">0</div>
+            <span class="hud-best-sub">BEST: <span id="best-display">0</span></span>
+        </div>
+
+        <div class="hud-panel next-panel">
+            <div class="next-info">
+                <span class="hud-label">Next</span>
+                <span class="next-name" id="next-name">Asteroid</span>
+            </div>
+            <canvas id="nextCanvas" width="96" height="96"></canvas>
+        </div>
+
+        <button class="icon-btn" id="audio-toggle" title="Toggle Sound" aria-label="Toggle Sound">
+            <svg id="sound-on-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="sound-off-icon" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Physics Canvas -->
+    <canvas id="worldCanvas"></canvas>
+
+    <!-- Bottom Celestial Evolution Progression -->
+    <div class="evolution-bar" id="evolution-bar"></div>
+
+    <!-- Game Over Modal -->
+    <div class="modal-backdrop" id="gameover-modal">
+        <div class="modal-card">
+            <h2 class="modal-title">ORBIT BREACHED</h2>
+            <p class="modal-subtitle">Containment field exceeded for 3.0s</p>
+            <div class="new-record-pill" id="new-record-badge">★ NEW GALACTIC RECORD ★</div>
+            <div class="modal-stats">
+                <div class="stat-box">
+                    <div class="hud-label">Final Score</div>
+                    <div class="stat-num" id="final-score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="hud-label">Best Score</div>
+                    <div class="stat-num" id="final-best" style="color:#38bdf8;">0</div>
+                </div>
+                <div class="stat-box full">
+                    <canvas id="highestCanvas" width="72" height="72" style="position:static;width:38px;height:38px;"></canvas>
+                    <div style="text-align:left;">
+                        <div class="hud-label">Largest Body Formed</div>
+                        <div class="next-name" id="highest-planet-name" style="font-size:1.05rem;color:#fde047;">Asteroid</div>
+                    </div>
+                </div>
+            </div>
+            <button class="play-again-btn" id="restart-btn">Play Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * COSMIC MERGE - SUIKA-STYLE CELESTIAL PHYSICS GAME
+ * Built with Matter.js + Custom Procedural Planetary Canvas Renderer + Web Audio
+ * ============================================================================
+ */
+
+// ============================================================================
+// 1. CELESTIAL TIERS DEFINITION (0 TO 9)
+// ============================================================================
+const CELESTIAL_TIERS = [
+    { tier: 0, name: 'Asteroid', baseRadius: 15, score: 10,   color: '#78716c', glow: '#a8a29e' },
+    { tier: 1, name: 'Moon',     baseRadius: 21, score: 25,   color: '#cbd5e1', glow: '#f1f5f9' },
+    { tier: 2, name: 'Mercury',  baseRadius: 27, score: 50,   color: '#d97706', glow: '#fbbf24' },
+    { tier: 3, name: 'Mars',     baseRadius: 34, score: 100,  color: '#ea580c', glow: '#fb923c' },
+    { tier: 4, name: 'Earth',    baseRadius: 42, score: 180,  color: '#0284c7', glow: '#38bdf8' },
+    { tier: 5, name: 'Neptune',  baseRadius: 51, score: 300,  color: '#2563eb', glow: '#60a5fa' },
+    { tier: 6, name: 'Uranus',   baseRadius: 61, score: 450,  color: '#0d9488', glow: '#2dd4bf' },
+    { tier: 7, name: 'Saturn',   baseRadius: 72, score: 650,  color: '#eab308', glow: '#fef08a' },
+    { tier: 8, name: 'Jupiter',  baseRadius: 85, score: 900,  color: '#d97706', glow: '#fdba74' },
+    { tier: 9, name: 'Sun',      baseRadius: 100, score: 1500, color: '#f97316', glow: '#fde047' }
+];
+
+// ============================================================================
+// 2. PROCEDURAL PLANET RENDERER (DETAILED VECTOR ART FOR EACH TIER)
+// ============================================================================
+function drawCelestialBody(ctx, x, y, radius, tier, angle = 0, time = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const def = CELESTIAL_TIERS[tier];
+
+    // Special Corona Aura for Sun (Tier 9)
+    if (tier === 9) {
+        const pulse = 1 + Math.sin(time * 5) * 0.06;
+        const coronaGrad = ctx.createRadialGradient(0, 0, radius * 0.85, 0, 0, radius * 1.42 * pulse);
+        coronaGrad.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+        coronaGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.35)');
+        coronaGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = coronaGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.42 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Saturn Back Rings (Tier 7)
+    if (tier === 7) {
+        ctx.save();
+        ctx.rotate(angle - 0.32);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+        ctx.lineWidth = radius * 0.22;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.62, radius * 0.42, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    ctx.rotate(angle);
+
+    // Clip to body silhouette for surface textures
+    ctx.save();
+    if (tier === 0) {
+        // Faceted Asteroid Polygon
+        ctx.beginPath();
+        const sides = 9;
+        const offsets = [0.95, 1.04, 0.88, 1.02, 0.92, 1.05, 0.9, 0.98, 1.01];
+        for (let i = 0; i < sides; i++) {
+            const a = (i / sides) * Math.PI * 2;
+            const r = radius * offsets[i];
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+    } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    }
+    ctx.clip();
+
+    // Base Spherical Gradient Shading
+    const baseGrad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius);
+    switch (tier) {
+        case 0: // Asteroid
+            baseGrad.addColorStop(0, '#a8a29e');
+            baseGrad.addColorStop(0.6, '#78716c');
+            baseGrad.addColorStop(1, '#44403c');
+            break;
+        case 1: // Moon
+            baseGrad.addColorStop(0, '#f8fafc');
+            baseGrad.addColorStop(0.65, '#cbd5e1');
+            baseGrad.addColorStop(1, '#64748b');
+            break;
+        case 2: // Mercury
+            baseGrad.addColorStop(0, '#fcd34d');
+            baseGrad.addColorStop(0.6, '#b45309');
+            baseGrad.addColorStop(1, '#78350f');
+            break;
+        case 3: // Mars
+            baseGrad.addColorStop(0, '#fb923c');
+            baseGrad.addColorStop(0.55, '#dc2626');
+            baseGrad.addColorStop(1, '#7f1d1d');
+            break;
+        case 4: // Earth
+            baseGrad.addColorStop(0, '#38bdf8');
+            baseGrad.addColorStop(0.65, '#0284c7');
+            baseGrad.addColorStop(1, '#1e3a8a');
+            break;
+        case 5: // Neptune
+            baseGrad.addColorStop(0, '#60a5fa');
+            baseGrad.addColorStop(0.6, '#1d4ed8');
+            baseGrad.addColorStop(1, '#172554');
+            break;
+        case 6: // Uranus
+            baseGrad.addColorStop(0, '#99f6e4');
+            baseGrad.addColorStop(0.6, '#14b8a6');
+            baseGrad.addColorStop(1, '#115e59');
+            break;
+        case 7: // Saturn
+            baseGrad.addColorStop(0, '#fef08a');
+            baseGrad.addColorStop(0.6, '#eab308');
+            baseGrad.addColorStop(1, '#854d0e');
+            break;
+        case 8: // Jupiter
+            baseGrad.addColorStop(0, '#fed7aa');
+            baseGrad.addColorStop(0.6, '#ea580c');
+            baseGrad.addColorStop(1, '#7c2d12');
+            break;
+        case 9: // Sun
+            baseGrad.addColorStop(0, '#ffffff');
+            baseGrad.addColorStop(0.35, '#fde047');
+            baseGrad.addColorStop(0.75, '#f97316');
+            baseGrad.addColorStop(1, '#dc2626');
+            break;
+    }
+
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+    // Surface Details per Tier
+    if (tier === 0 || tier === 1 || tier === 2) {
+        // Craters
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        const craters = [
+            { cx: -0.32, cy: -0.22, cr: 0.22 },
+            { cx: 0.28, cy: 0.18, cr: 0.26 },
+            { cx: -0.1, cy: 0.38, cr: 0.16 },
+            { cx: 0.35, cy: -0.35, cr: 0.14 }
+        ];
+        craters.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(c.cx * radius, c.cy * radius, c.cr * radius, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    } else if (tier === 3) {
+        // Mars Polar Cap & Dark Basins
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.arc(0, -radius * 0.88, radius * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(69, 10, 10, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(radius * 0.15, radius * 0.1, radius * 0.45, radius * 0.2, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (tier === 4) {
+        // Earth Continents & Clouds
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(-radius * 0.28, -radius * 0.15, radius * 0.36, 0, Math.PI * 2);
+        ctx.arc(radius * 0.32, radius * 0.22, radius * 0.32, 0, Math.PI * 2);
+        ctx.arc(-radius * 0.1, radius * 0.45, radius * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling Cloud Wisps
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(-radius * 0.1, -radius * 0.45, radius * 0.5, radius * 0.12, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(radius * 0.2, radius * 0.05, radius * 0.45, radius * 0.1, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (tier === 5 || tier === 6 || tier === 7) {
+        // Atmospheric Bands
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(-radius, -radius * 0.45, radius * 2, radius * 0.18);
+        ctx.fillRect(-radius, radius * 0.12, radius * 2, radius * 0.22);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+        ctx.fillRect(-radius, -radius * 0.15, radius * 2, radius * 0.14);
+    } else if (tier === 8) {
+        // Jupiter Rich Bands & Great Red Spot
+        ctx.fillStyle = 'rgba(124, 45, 18, 0.45)';
+        ctx.fillRect(-radius, -radius * 0.55, radius * 2, radius * 0.2);
+        ctx.fillRect(-radius, -radius * 0.12, radius * 2, radius * 0.22);
+        ctx.fillRect(-radius, radius * 0.35, radius * 2, radius * 0.18);
+
+        // Great Red Spot
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.ellipse(radius * 0.28, radius * 0.24, radius * 0.26, radius * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fed7aa';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    }
+
+    // Inner Rim Shadow for 3D Depth
+    const shadowGrad = ctx.createRadialGradient(0, 0, radius * 0.65, 0, 0, radius);
+    shadowGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    shadowGrad.addColorStop(1, tier === 9 ? 'rgba(234, 88, 12, 0.35)' : 'rgba(2, 6, 23, 0.48)');
+    ctx.fillStyle = shadowGrad;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+    ctx.restore(); // End planet clip
+
+    // Crisp Outer Glow Rim
+    ctx.strokeStyle = def.glow;
+    ctx.lineWidth = tier >= 7 ? 2 : 1.25;
+    ctx.globalAlpha = 0.65;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Saturn Front Rings (Tier 7)
+    if (tier === 7) {
+        ctx.save();
+        ctx.rotate(-0.32);
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+        ctx.lineWidth = radius * 0.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.62, radius * 0.42, 0, 0, Math.PI);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(161, 98, 7, 0.55)';
+        ctx.lineWidth = radius * 0.05;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.55, radius * 0.39, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    ctx.restore();
+}
+
+// ============================================================================
+// 3. WEB AUDIO API PROCEDURAL SOUND SYNTHESIZER
+// ============================================================================
+class CosmicAudio {
+    constructor() {
+        this.ctx = null;
+        this.muted = false;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggle() {
+        this.muted = !this.muted;
+        return this.muted;
+    }
+
+    playDrop() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+    }
+
+    playMerge(tier) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        // Higher pitch & richer harmonic shimmer for bigger planetary merges
+        const baseFreq = 260 + tier * 68;
+
+        // Bubble Pop Oscillator
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq * 0.75, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.14);
+
+        gain1.gain.setValueAtTime(0.28, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.26);
+
+        // Cosmic Bell Harmonic
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now + 0.02);
+
+        gain2.gain.setValueAtTime(0.14, now + 0.02);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+        osc2.start(now + 0.02);
+        osc2.stop(now + 0.39);
+    }
+
+    playSupernova() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const freqs = [261.63, 329.63, 392.00, 523.25, 659.25];
+        freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.04);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.55);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.04);
+            osc.stop(now + idx * 0.04 + 0.56);
+        });
+    }
+
+    playGameOver() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [300, 250, 200, 150].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            const t = now + i * 0.1;
+            osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.linearRampToValueAtTime(freq * 0.85, t + 0.18);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.21);
+        });
+    }
+}
+
+// ============================================================================
+// 4. MAIN GAME ENGINE
+// ============================================================================
+class CosmicMergeGame {
+    constructor() {
+        this.canvas = document.getElementById('worldCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.nextCanvas = document.getElementById('nextCanvas');
+        this.nextCtx = this.nextCanvas.getContext('2d');
+
+        this.audio = new CosmicAudio();
+
+        // UI Elements
+        this.scoreEl = document.getElementById('score-display');
+        this.bestEl = document.getElementById('best-display');
+        this.nextNameEl = document.getElementById('next-name');
+        this.modalEl = document.getElementById('gameover-modal');
+        this.finalScoreEl = document.getElementById('final-score');
+        this.finalBestEl = document.getElementById('final-best');
+        this.highestNameEl = document.getElementById('highest-planet-name');
+        this.newRecordBadge = document.getElementById('new-record-badge');
+
+        // Persistent State
+        this.bestScore = parseInt(localStorage.getItem('cosmic_merge_best') || '0', 10);
+        this.bestEl.textContent = this.bestScore;
+
+        // Game State
+        this.score = 0;
+        this.highestTier = 0;
+        this.unlockedTiers = new Set([0, 1, 2, 3, 4]);
+        this.isGameOver = false;
+        this.currentTier = 0;
+        this.nextTier = 0;
+        this.canDrop = true;
+        this.dropCooldownTimer = null;
+
+        // Dropper Position & Input
+        this.dropperX = 0;
+        this.keysPressed = { left: false, right: false };
+
+        // Danger Line Timer
+        this.dangerTimer = 0;
+        this.maxDangerTime = 3.0; // 3 seconds threshold
+
+        // Visual FX Pools
+        this.particles = [];
+        this.shockwaves = [];
+        this.floatingScores = [];
+        this.stars = [];
+        this.shakeTime = 0;
+        this.shakeIntensity = 0;
+
+        // Matter.js Setup
+        this.engine = Matter.Engine.create();
+        this.world = this.engine.world;
+        this.engine.gravity.y = 1.15;
+        this.jarBodies = [];
+        this.mergeQueue = new Set();
+
+        // Dimensions
+        this.width = 0;
+        this.height = 0;
+        this.scaleFactor = 1;
+        this.jar = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0, dangerY: 0 };
+
+        this.initEvolutionBar();
+        this.resize();
+        this.initStars();
+        this.setupPhysicsEvents();
+        this.setupControls();
+        this.resetGame();
+
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = this.width * dpr;
+        this.canvas.height = this.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Calculate responsive Glass Jar dimensions
+        const topMargin = Math.max(92, this.height * 0.14);
+        const bottomMargin = Math.max(66, this.height * 0.09);
+        const availableH = this.height - topMargin - bottomMargin;
+        const targetJarW = Math.min(this.width * 0.88, 430);
+        const targetJarH = Math.min(availableH, 580);
+
+        this.scaleFactor = targetJarW / 430; // Scale planet radii smoothly on small phones
+
+        this.jar.width = targetJarW;
+        this.jar.height = targetJarH;
+        this.jar.left = (this.width - targetJarW) / 2;
+        this.jar.right = this.jar.left + targetJarW;
+        this.jar.top = topMargin + (availableH - targetJarH) * 0.65;
+        this.jar.bottom = this.jar.top + targetJarH;
+        this.jar.dangerY = this.jar.top + targetJarH * 0.16;
+
+        this.rebuildJarWalls();
+
+        // Clamp dropper X inside updated jar bounds
+        const r = this.getScaledRadius(this.currentTier);
+        this.dropperX = Math.max(this.jar.left + r + 6, Math.min(this.jar.right - r - 6, this.dropperX || this.width / 2));
+    }
+
+    getScaledRadius(tier) {
+        return CELESTIAL_TIERS[tier].baseRadius * this.scaleFactor;
+    }
+
+    rebuildJarWalls() {
+        if (this.jarBodies.length > 0) {
+            Matter.World.remove(this.world, this.jarBodies);
+            this.jarBodies = [];
+        }
+
+        const wallThickness = 60;
+        const opts = {
+            isStatic: true,
+            friction: 0.35,
+            restitution: 0.18,
+            label: 'jar_wall'
+        };
+
+        // Floor, Left Wall, Right Wall
+        const floor = Matter.Bodies.rectangle(
+            this.width / 2,
+            this.jar.bottom + wallThickness / 2,
+            this.jar.width + wallThickness * 2,
+            wallThickness,
+            opts
+        );
+        const leftWall = Matter.Bodies.rectangle(
+            this.jar.left - wallThickness / 2,
+            this.jar.top + this.jar.height / 2,
+            wallThickness,
+            this.jar.height + wallThickness,
+            opts
+        );
+        const rightWall = Matter.Bodies.rectangle(
+            this.jar.right + wallThickness / 2,
+            this.jar.top + this.jar.height / 2,
+            wallThickness,
+            this.jar.height + wallThickness,
+            opts
+        );
+
+        // Subtle curved corner chamfers at bottom-left and bottom-right to match rounded jar
+        const cornerRadius = 26 * this.scaleFactor;
+        const cornerOpts = { ...opts, angle: Math.PI / 4 };
+        const blCorner = Matter.Bodies.rectangle(
+            this.jar.left + cornerRadius * 0.35,
+            this.jar.bottom - cornerRadius * 0.35,
+            cornerRadius * 1.4,
+            cornerRadius * 1.4,
+            cornerOpts
+        );
+        const brCorner = Matter.Bodies.rectangle(
+            this.jar.right - cornerRadius * 0.35,
+            this.jar.bottom - cornerRadius * 0.35,
+            cornerRadius * 1.4,
+            cornerRadius * 1.4,
+            cornerOpts
+        );
+
+        this.jarBodies = [floor, leftWall, rightWall, blCorner, brCorner];
+        Matter.World.add(this.world, this.jarBodies);
+    }
+
+    initStars() {
+        this.stars = [];
+        for (let i = 0; i < 85; i++) {
+            this.stars.push({
+                x: Math.random() * this.width,
+                y: Math.random() * this.height,
+                r: Math.random() * 1.8 + 0.4,
+                phase: Math.random() * Math.PI * 2,
+                speed: Math.random() * 2.5 + 1
+            });
+        }
+    }
+
+    initEvolutionBar() {
+        const bar = document.getElementById('evolution-bar');
+        bar.innerHTML = '';
+        CELESTIAL_TIERS.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'evo-item' + (idx <= 4 ? ' unlocked' : '');
+            div.id = `evo-tier-${idx}`;
+            div.title = item.name;
+
+            const miniCanvas = document.createElement('canvas');
+            miniCanvas.width = 48;
+            miniCanvas.height = 48;
+            const mCtx = miniCanvas.getContext('2d');
+            drawCelestialBody(mCtx, 24, 24, 17, idx, 0, 0);
+
+            div.appendChild(miniCanvas);
+            bar.appendChild(div);
+
+            if (idx < CELESTIAL_TIERS.length - 1) {
+                const arrow = document.createElement('span');
+                arrow.className = 'evo-arrow';
+                arrow.textContent = '›';
+                bar.appendChild(arrow);
+            }
+        });
+    }
+
+    updateEvolutionBar() {
+        CELESTIAL_TIERS.forEach((_, idx) => {
+            const el = document.getElementById(`evo-tier-${idx}`);
+            if (el && this.unlockedTiers.has(idx)) {
+                el.classList.add('unlocked');
+            }
+        });
+    }
+
+    setupPhysicsEvents() {
+        Matter.Events.on(this.engine, 'collisionStart', (event) => {
+            if (this.isGameOver) return;
+
+            for (const pair of event.pairs) {
+                const bodyA = pair.bodyA;
+                const bodyB = pair.bodyB;
+
+                if (bodyA.label === 'planet' && bodyB.label === 'planet') {
+                    if (bodyA.tier === bodyB.tier && !bodyA.isMerging && !bodyB.isMerging) {
+                        bodyA.isMerging = true;
+                        bodyB.isMerging = true;
+                        this.handleMerge(bodyA, bodyB);
+                    }
+                }
+            }
+        });
+    }
+
+    handleMerge(bodyA, bodyB) {
+        const tier = bodyA.tier;
+        const midX = (bodyA.position.x + bodyB.position.x) / 2;
+        const midY = (bodyA.position.y + bodyB.position.y) / 2;
+
+        // Remove the two colliding bodies
+        Matter.World.remove(this.world, [bodyA, bodyB]);
+
+        // Case 1: Two Suns (Tier 9) collide -> Supernova Bonus!
+        if (tier === 9) {
+            const bonus = 2500;
+            this.addScore(bonus);
+            this.audio.playSupernova();
+            this.triggerShake(16, 0.45);
+            this.spawnShockwave(midX, midY, 180, '#fde047');
+            this.spawnParticles(midX, midY, '#fde047', 45);
+            this.spawnParticles(midX, midY, '#f97316', 35);
+            this.spawnFloatingScore(midX, midY, `SUPERNOVA +${bonus}!`, '#fde047');
+            return;
+        }
+
+        // Case 2: Standard Tier Upgrade (tier -> tier + 1)
+        const nextTier = tier + 1;
+        this.unlockedTiers.add(nextTier);
+        this.updateEvolutionBar();
+
+        if (nextTier > this.highestTier) {
+            this.highestTier = nextTier;
+        }
+
+        // Spawn merged larger planet
+        const newPlanet = this.createPlanetBody(midX, midY, nextTier, false);
+        Matter.World.add(this.world, newPlanet);
+
+        // Award points
+        const points = CELESTIAL_TIERS[nextTier].score;
+        this.addScore(points);
+
+        // Juice: Sound, Shockwave, Particles, Floating Score, Micro Shake
+        this.audio.playMerge(nextTier);
+        const def = CELESTIAL_TIERS[nextTier];
+        this.spawnShockwave(midX, midY, this.getScaledRadius(nextTier) * 1.8, def.glow);
+        this.spawnParticles(midX, midY, def.glow, 16 + nextTier * 3);
+        this.spawnFloatingScore(midX, midY - 10, `+${points}`, def.glow);
+
+        if (nextTier >= 5) {
+            this.triggerShake(4 + (nextTier - 4) * 1.8, 0.22);
+        }
+    }
+
+    createPlanetBody(x, y, tier, isNewlyDropped = true) {
+        const radius = this.getScaledRadius(tier);
+        const body = Matter.Bodies.circle(x, y, radius, {
+            restitution: 0.22,
+            friction: 0.18,
+            frictionAir: 0.008,
+            density: 0.0015 * (1 + tier * 0.15),
+            label: 'planet'
+        });
+        body.tier = tier;
+        body.isMerging = false;
+        body.spawnTimestamp = performance.now();
+        body.isFreshDrop = isNewlyDropped;
+        return body;
+    }
+
+    setupControls() {
+        window.addEventListener('resize', () => this.resize());
+
+        // Pointer / Mouse / Touch Move
+        const updatePointerX = (clientX) => {
+            if (this.isGameOver) return;
+            const r = this.getScaledRadius(this.currentTier);
+            const minX = this.jar.left + r + 6;
+            const maxX = this.jar.right - r - 6;
+            this.dropperX = Math.max(minX, Math.min(maxX, clientX));
+        };
+
+        this.canvas.addEventListener('pointermove', (e) => {
+            updatePointerX(e.clientX);
+        });
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+            if (this.isGameOver) return;
+            updatePointerX(e.clientX);
+            this.dropCurrentPlanet();
+        });
+
+        // Keyboard Controls
+        window.addEventListener('keydown', (e) => {
+            if (this.isGameOver) {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    this.resetGame();
+                }
+                return;
+            }
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+                this.keysPressed.left = true;
+            } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+                this.keysPressed.right = true;
+            } else if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'KeyS') {
+                e.preventDefault();
+                this.dropCurrentPlanet();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keysPressed.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keysPressed.right = false;
+        });
+
+        // Audio Toggle
+        const audioBtn = document.getElementById('audio-toggle');
+        const onIcon = document.getElementById('sound-on-icon');
+        const offIcon = document.getElementById('sound-off-icon');
+        audioBtn.addEventListener('click', () => {
+            const muted = this.audio.toggle();
+            onIcon.style.display = muted ? 'none' : 'block';
+            offIcon.style.display = muted ? 'block' : 'none';
+        });
+
+        // Restart Button
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            this.resetGame();
+        });
+    }
+
+    pickRandomSpawnTier() {
+        // Weighted random among Tiers 0 to 4 (Asteroid to Earth)
+        const weights = [32, 28, 20, 13, 7];
+        const total = weights.reduce((a, b) => a + b, 0);
+        let rand = Math.random() * total;
+        for (let i = 0; i < weights.length; i++) {
+            if (rand < weights[i]) return i;
+            rand -= weights[i];
+        }
+        return 0;
+    }
+
+    updateNextPreview() {
+        const def = CELESTIAL_TIERS[this.nextTier];
+        this.nextNameEl.textContent = def.name;
+        this.nextNameEl.style.color = def.glow;
+
+        this.nextCtx.clearRect(0, 0, 96, 96);
+        drawCelestialBody(this.nextCtx, 48, 48, 30, this.nextTier, 0, 0);
+    }
+
+    dropCurrentPlanet() {
+        if (!this.canDrop || this.isGameOver) return;
+
+        this.audio.init();
+        this.audio.playDrop();
+
+        const r = this.getScaledRadius(this.currentTier);
+        const clampedX = Math.max(this.jar.left + r + 6, Math.min(this.jar.right - r - 6, this.dropperX));
+        const spawnY = this.jar.top - 10;
+
+        const planet = this.createPlanetBody(clampedX, spawnY, this.currentTier, true);
+        Matter.World.add(this.world, planet);
+
+        // Advance queue
+        this.currentTier = this.nextTier;
+        this.nextTier = this.pickRandomSpawnTier();
+        this.updateNextPreview();
+
+        // Re-clamp dropper for potentially larger next planet
+        const nextR = this.getScaledRadius(this.currentTier);
+        this.dropperX = Math.max(this.jar.left + nextR + 6, Math.min(this.jar.right - nextR - 6, this.dropperX));
+
+        // 0.5s Drop Cooldown
+        this.canDrop = false;
+        clearTimeout(this.dropCooldownTimer);
+        this.dropCooldownTimer = setTimeout(() => {
+            this.canDrop = true;
+        }, 480);
+    }
+
+    addScore(points) {
+        this.score += points;
+        this.scoreEl.textContent = this.score;
+
+        this.scoreEl.classList.remove('pop');
+        void this.scoreEl.offsetWidth;
+        this.scoreEl.classList.add('pop');
+        setTimeout(() => this.scoreEl.classList.remove('pop'), 140);
+
+        if (this.score > this.bestScore) {
+            this.bestScore = this.score;
+            this.bestEl.textContent = this.bestScore;
+            localStorage.setItem('cosmic_merge_best', String(this.bestScore));
+        }
+    }
+
+    resetGame() {
+        // Remove all existing planets
+        const allBodies = Matter.Composite.allBodies(this.world);
+        for (const b of allBodies) {
+            if (b.label === 'planet') {
+                Matter.World.remove(this.world, b);
+            }
+        }
+
+        this.score = 0;
+        this.scoreEl.textContent = '0';
+        this.highestTier = 0;
+        this.unlockedTiers = new Set([0, 1, 2, 3, 4]);
+        this.updateEvolutionBar();
+
+        this.isGameOver = false;
+        this.dangerTimer = 0;
+        this.canDrop = true;
+        this.particles = [];
+        this.shockwaves = [];
+        this.floatingScores = [];
+
+        this.currentTier = this.pickRandomSpawnTier();
+        this.nextTier = this.pickRandomSpawnTier();
+        this.updateNextPreview();
+
+        this.dropperX = this.width / 2;
+        this.modalEl.classList.remove('active');
+        this.newRecordBadge.style.display = 'none';
+    }
+
+    triggerGameOver() {
+        if (this.isGameOver) return;
+        this.isGameOver = true;
+        this.audio.playGameOver();
+
+        const isNewBest = this.score > 0 && this.score >= this.bestScore;
+        this.finalScoreEl.textContent = this.score;
+        this.finalBestEl.textContent = this.bestScore;
+        this.newRecordBadge.style.display = isNewBest ? 'block' : 'none';
+
+        const highestDef = CELESTIAL_TIERS[this.highestTier];
+        this.highestNameEl.textContent = highestDef.name;
+        this.highestNameEl.style.color = highestDef.glow;
+
+        const hCanvas = document.getElementById('highestCanvas');
+        const hCtx = hCanvas.getContext('2d');
+        hCtx.clearRect(0, 0, 72, 72);
+        drawCelestialBody(hCtx, 36, 36, 25, this.highestTier, 0, 0);
+
+        this.modalEl.classList.add('active');
+    }
+
+    // ========================================================================
+    // VISUAL FX HELPERS
+    // ========================================================================
+    triggerShake(intensity, duration) {
+        this.shakeIntensity = intensity;
+        this.shakeTime = duration;
+    }
+
+    spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 240 + 60;
+            this.particles.push({
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                size: Math.random() * 3.8 + 1.5,
+                color,
+                life: 1,
+                decay: Math.random() * 1.5 + 1.1
+            });
+        }
+    }
+
+    spawnShockwave(x, y, maxRadius, color) {
+        this.shockwaves.push({
+            x,
+            y,
+            radius: 10,
+            maxRadius,
+            color,
+            alpha: 0.9
+        });
+    }
+
+    spawnFloatingScore(x, y, text, color) {
+        this.floatingScores.push({
+            x,
+            y,
+            text,
+            color,
+            vy: -55,
+            life: 1
+        });
+    }
+
+    // ========================================================================
+    // SIMULATION UPDATE LOOP
+    // ========================================================================
+    update(dt, now) {
+        if (this.isGameOver) return;
+
+        // Keyboard dropper movement
+        const moveSpeed = 360;
+        const r = this.getScaledRadius(this.currentTier);
+        if (this.keysPressed.left) {
+            this.dropperX = Math.max(this.jar.left + r + 6, this.dropperX - moveSpeed * dt);
+        }
+        if (this.keysPressed.right) {
+            this.dropperX = Math.min(this.jar.right - r - 6, this.dropperX + moveSpeed * dt);
+        }
+
+        // Step Matter.js Physics (fixed sub-stepping for stability)
+        Matter.Engine.update(this.engine, Math.min(dt * 1000, 32));
+
+        // Check Danger Line Breach
+        let breachDetected = false;
+        const bodies = Matter.Composite.allBodies(this.world);
+        for (const b of bodies) {
+            if (b.label !== 'planet') continue;
+
+            // Ignore planets dropped within the last 1.5 seconds
+            if (now - b.spawnTimestamp < 1500) continue;
+
+            const topEdge = b.position.y - b.circleRadius;
+            if (topEdge < this.jar.dangerY) {
+                breachDetected = true;
+                break;
+            }
+        }
+
+        if (breachDetected) {
+            this.dangerTimer += dt;
+            if (this.dangerTimer >= this.maxDangerTime) {
+                this.triggerGameOver();
+                return;
+            }
+        } else {
+            this.dangerTimer = Math.max(0, this.dangerTimer - dt * 2);
+        }
+
+        // Screen shake decay
+        if (this.shakeTime > 0) {
+            this.shakeTime = Math.max(0, this.shakeTime - dt);
+        }
+
+        // Update Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+            p.life -= p.decay * dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        // Update Shockwaves
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 10);
+            sw.alpha -= dt * 2.2;
+            if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
+        }
+
+        // Update Floating Scores
+        for (let i = this.floatingScores.length - 1; i >= 0; i--) {
+            const fs = this.floatingScores[i];
+            fs.y += fs.vy * dt;
+            fs.life -= dt * 1.15;
+            if (fs.life <= 0) this.floatingScores.splice(i, 1);
+        }
+    }
+
+    // ========================================================================
+    // RENDER LOOP
+    // ========================================================================
+    draw(nowSec) {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        // 1. Twinkling Deep Space Stars
+        for (const s of this.stars) {
+            const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * s.speed + s.phase));
+            ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.save();
+        if (this.shakeTime > 0) {
+            const sx = (Math.random() - 0.5) * this.shakeIntensity * 2;
+            const sy = (Math.random() - 0.5) * this.shakeIntensity * 2;
+            ctx.translate(sx, sy);
+        }
+
+        // 2. Glass Containment Jar Background Fill
+        const cornerR = 28 * this.scaleFactor;
+        ctx.save();
+        this.drawJarPath(ctx, this.jar.left, this.jar.top, this.jar.width, this.jar.height, cornerR);
+        const jarBg = ctx.createLinearGradient(0, this.jar.top, 0, this.jar.bottom);
+        jarBg.addColorStop(0, 'rgba(15, 23, 42, 0.35)');
+        jarBg.addColorStop(1, 'rgba(30, 41, 59, 0.58)');
+        ctx.fillStyle = jarBg;
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Dashed Danger Line & Warning Countdown
+        const isDanger = this.dangerTimer > 0;
+        const pulse = isDanger ? (0.5 + 0.5 * Math.sin(nowSec * 14)) : 0.45;
+        ctx.save();
+        ctx.strokeStyle = isDanger
+            ? `rgba(244, 63, 94, ${0.65 + pulse * 0.35})`
+            : 'rgba(251, 146, 60, 0.42)';
+        ctx.lineWidth = isDanger ? 2.5 : 1.8;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(this.jar.left + 8, this.jar.dangerY);
+        ctx.lineTo(this.jar.right - 8, this.jar.dangerY);
+        ctx.stroke();
+
+        // Countdown Warning Text
+        if (isDanger && !this.isGameOver) {
+            const remaining = Math.max(0, this.maxDangerTime - this.dangerTimer).toFixed(1);
+            ctx.font = '900 18px "Orbitron", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fb7185';
+            ctx.shadowColor = '#f43f5e';
+            ctx.shadowBlur = 14;
+            ctx.fillText(`WARNING: ${remaining}s`, this.width / 2, this.jar.dangerY - 10);
+        }
+        ctx.restore();
+
+        // 4. Dropper Claw, Laser Sight & Held Planet Preview
+        if (!this.isGameOver) {
+            const dropY = this.jar.top - 10;
+            const heldRadius = this.getScaledRadius(this.currentTier);
+
+            // Vertical Laser Sight Line
+            ctx.save();
+            const laserGrad = ctx.createLinearGradient(this.dropperX, dropY, this.dropperX, this.jar.bottom);
+            laserGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+            laserGrad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+            ctx.strokeStyle = laserGrad;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 6]);
+            ctx.beginPath();
+            ctx.moveTo(this.dropperX, dropY + heldRadius);
+            ctx.lineTo(this.dropperX, this.jar.bottom - 4);
+            ctx.stroke();
+            ctx.restore();
+
+            // Futuristic Dropper Emitter Node
+            ctx.save();
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(this.dropperX - 14, dropY - heldRadius - 14);
+            ctx.lineTo(this.dropperX + 14, dropY - heldRadius - 14);
+            ctx.lineTo(this.dropperX + 6, dropY - heldRadius - 4);
+            ctx.lineTo(this.dropperX - 6, dropY - heldRadius - 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Draw Held Planet (scales up smoothly during 0.5s cooldown)
+            if (this.canDrop) {
+                drawCelestialBody(ctx, this.dropperX, dropY, heldRadius, this.currentTier, 0, nowSec);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = 0.4;
+                drawCelestialBody(ctx, this.dropperX, dropY, heldRadius * 0.75, this.currentTier, 0, nowSec);
+                ctx.restore();
+            }
+        }
+
+        // 5. Render Active Physics Planets
+        const bodies = Matter.Composite.allBodies(this.world);
+        for (const b of bodies) {
+            if (b.label !== 'planet') continue;
+            drawCelestialBody(ctx, b.position.x, b.position.y, b.circleRadius, b.tier, b.angle, nowSec);
+        }
+
+        // 6. Render Merge Shockwaves
+        for (const sw of this.shockwaves) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, sw.alpha);
+            ctx.strokeStyle = sw.color;
+            ctx.shadowColor = sw.color;
+            ctx.shadowBlur = 16;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 7. Render Merge Particles
+        for (const p of this.particles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // 8. Render Floating Score Popups
+        for (const fs of this.floatingScores) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, fs.life);
+            ctx.font = '900 18px "Orbitron", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = fs.color;
+            ctx.shadowColor = fs.color;
+            ctx.shadowBlur = 12;
+            ctx.fillText(fs.text, fs.x, fs.y);
+            ctx.restore();
+        }
+
+        // 9. Glowing Glass Jar Rim Overlay
+        ctx.save();
+        this.drawJarPath(ctx, this.jar.left, this.jar.top, this.jar.width, this.jar.height, cornerR);
+        ctx.strokeStyle = isDanger ? 'rgba(244, 63, 94, 0.8)' : 'rgba(56, 189, 248, 0.65)';
+        ctx.shadowColor = isDanger ? '#f43f5e' : '#38bdf8';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Glass specular reflection highlight on left inner wall
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(this.jar.left + 8, this.jar.top + 16);
+        ctx.lineTo(this.jar.left + 8, this.jar.bottom - cornerR - 8);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+    }
+
+    drawJarPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + h - r);
+        ctx.quadraticCurveTo(x, y + h, x + r, y + h);
+        ctx.lineTo(x + w - r, y + h);
+        ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - r);
+        ctx.lineTo(x + w, y);
+    }
+
+    loop(now) {
+        const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+        this.lastTime = now;
+
+        this.update(dt, now);
+        this.draw(now / 1000);
+
+        requestAnimationFrame((t) => this.loop(t));
+    }
+}
+
+window.onload = () => {
+    new CosmicMergeGame();
+};
+</script>
+</body>
+</html>
