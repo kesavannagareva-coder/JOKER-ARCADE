@@ -144,6 +144,8 @@
             <!-- Navigation & AdSense Compliance Links -->
             <nav class="flex items-center gap-2 sm:gap-5 text-sm sm:text-base font-semibold tracking-wider uppercase">
                 <a href="#games-section" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonCyan transition-colors">Games</a>
+                <a href="https://joker-ai-three.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg text-purple-300 hover:text-neonPink transition-colors">Joker AI</a>
+                <button onclick="openModal('howto-modal')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonCyan transition-colors cursor-pointer">How to Play</button>
                 <button onclick="openModal('about-modal')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonCyan transition-colors cursor-pointer">About</button>
                 <button onclick="openModal('privacy-modal')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-neonPink transition-colors cursor-pointer">Privacy Policy</button>
             </nav>
@@ -173,7 +175,7 @@
             <!-- CATEGORY FILTER TABS -->
             <div id="games-section" class="inline-flex flex-wrap justify-center gap-2 sm:gap-3 p-1.5 rounded-2xl bg-cyberCard/90 border border-slate-700/60 backdrop-blur-md">
                 <button onclick="filterGames('all')" data-filter="all" class="filter-btn active px-5 py-2.5 rounded-xl font-orbitron text-xs sm:text-sm font-bold tracking-wider uppercase transition-all bg-neonCyan text-cyberBg shadow-neon-cyan cursor-pointer">
-                    All Games (4)
+                    All Games (5)
                 </button>
                 <button onclick="filterGames('action')" data-filter="action" class="filter-btn px-5 py-2.5 rounded-xl font-orbitron text-xs sm:text-sm font-bold tracking-wider uppercase transition-all text-slate-300 hover:text-white cursor-pointer">
                     Action
@@ -382,31 +384,22 @@
                 </article>
 
                 <!-- =========================================================
-                     COMING SOON CARD 2: CYBER HEXA (PUZZLE)
+                     SHOWCASE CARD: VOICE ASTEROID TUNNEL (PYTHON / DESKTOP)
                 ========================================================== -->
-                <article data-category="puzzle" class="game-card arcade-card bg-cyberCard/50 border border-slate-800 hover:border-cyan-500/40 rounded-3xl overflow-hidden flex flex-col justify-between opacity-85 hover:opacity-100">
-                    <div class="relative h-44 w-full bg-gradient-to-br from-slate-900 to-cyberBg flex flex-col items-center justify-center border-b border-slate-800">
-                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 font-orbitron text-xs font-bold tracking-widest uppercase">
-                            Puzzle • Strategy
-                        </span>
-                        <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-2 text-neonCyan">
-                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                            </svg>
-                        </div>
-                        <span class="font-orbitron text-xs font-bold tracking-widest text-neonCyan uppercase">In Development</span>
-                    </div>
-
-                    <div class="p-6 flex-grow flex flex-col justify-between">
+                <article data-category="action" class="game-card arcade-card bg-cyberCard/75 border border-cyan-500/25 hover:border-neonCyan/60 rounded-3xl overflow-hidden flex flex-col justify-between md:col-span-2">
+                    <div class="p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                         <div>
-                            <h3 class="font-orbitron font-bold text-xl text-slate-200 mb-2">CYBER HEXA</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed mb-5">
-                                Fit glowing geometric clusters onto a hexagonal neon grid to clear multi-directional lines and trigger chain multipliers.
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-300 font-orbitron text-xs font-bold tracking-widest uppercase mb-2">
+                                Python • Pygame + Mic Input
+                            </div>
+                            <h3 class="font-orbitron font-bold text-xl sm:text-2xl text-white mb-1.5">VOICE ASTEROID TUNNEL</h3>
+                            <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                                Pilot a spaceship through a shifting asteroid tunnel using your microphone volume—louder sounds boost altitude, silence lets gravity pull you down, and <code class="text-neonCyan">C</code> calibrates background noise.
                             </p>
                         </div>
-                        <button disabled class="w-full py-3 px-5 rounded-2xl bg-slate-800/80 border border-slate-700 text-slate-500 font-orbitron font-bold text-xs tracking-widest uppercase cursor-not-allowed">
-                            COMING SOON
-                        </button>
+                        <span class="shrink-0 py-3 px-5 rounded-2xl bg-cyan-500/10 border border-neonCyan/40 text-neonCyan font-orbitron font-bold text-xs tracking-widest uppercase">
+                            PYTHON DESKTOP EDITION
+                        </span>
                     </div>
                 </article>
 
@@ -425,6 +418,8 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-6 font-semibold">
+                <a href="https://joker-ai-three.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-purple-300 transition-colors">Joker AI</a>
+                <button onclick="openModal('howto-modal')" class="hover:text-neonCyan transition-colors cursor-pointer">How to Play</button>
                 <button onclick="openModal('about-modal')" class="hover:text-neonCyan transition-colors cursor-pointer">About Us</button>
                 <button onclick="openModal('privacy-modal')" class="hover:text-neonPink transition-colors cursor-pointer">Privacy Policy</button>
                 <a href="mailto:contact@jokerarcade.example.com" class="hover:text-neonCyan transition-colors">Contact</a>
@@ -433,9 +428,27 @@
     </footer>
 
     <!-- =====================================================================
-         4. MODAL POPUPS (ABOUT & PRIVACY POLICY FOR ADSENSE COMPLIANCE)
+         4. MODAL POPUPS (HOW TO PLAY, ABOUT & PRIVACY POLICY)
     ====================================================================== -->
-    
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="howto-modal" class="modal-overlay fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'howto-modal')">
+        <div class="modal-box bg-cyberCard border border-neonCyan/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-neon-cyan relative">
+            <button onclick="closeModal('howto-modal')" aria-label="Close How to Play Modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-800 hover:bg-neonCyan hover:text-cyberBg text-slate-300 flex items-center justify-center font-bold transition-colors cursor-pointer">
+                ✕
+            </button>
+            <h3 class="font-orbitron font-black text-2xl text-neonCyan mb-3 tracking-wide">HOW TO PLAY</h3>
+            <div class="space-y-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+                <p><strong class="text-white">Neon Stack:</strong> Tap, click, or press <code class="text-neonCyan">Space</code> to drop blocks. Trim overhangs and chain <span class="text-neonGold font-semibold">PERFECT!</span> drops to expand your block.</p>
+                <p><strong class="text-white">Cosmic Merge:</strong> Aim with mouse/touch or <code class="text-neonPink">A / D</code> and drop with click or <code class="text-neonPink">Space</code> to combine matching celestial bodies without crossing the danger line.</p>
+                <p><strong class="text-white">Voice Asteroid Tunnel (Python):</strong> Run locally via Python to control ship lift with microphone volume and press <code class="text-neonCyan">C</code> to calibrate ambient noise.</p>
+            </div>
+            <button onclick="closeModal('howto-modal')" class="mt-6 w-full py-3 rounded-xl bg-neonCyan text-cyberBg font-orbitron font-bold text-sm tracking-wider uppercase cursor-pointer">
+                Got It
+            </button>
+        </div>
+    </div>
+
     <!-- ABOUT MODAL -->
     <div id="about-modal" class="modal-overlay fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'about-modal')">
         <div class="modal-box bg-cyberCard border border-neonCyan/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-neon-cyan relative">
@@ -568,6 +581,7 @@
         // Close modals on Escape key
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                closeModal('howto-modal');
                 closeModal('about-modal');
                 closeModal('privacy-modal');
             }
