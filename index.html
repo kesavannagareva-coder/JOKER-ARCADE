@@ -169,7 +169,7 @@
     /* Game Grid */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 1.5rem;
     }
 
@@ -198,9 +198,15 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      font-size: 2.5rem;
+      font-size: 2.35rem;
       font-weight: 900;
       letter-spacing: 2px;
+    }
+
+    .banner-militia {
+      background: linear-gradient(135deg, #0d1b3e, #311042);
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(0, 245, 212, 0.65);
     }
 
     .banner-neon {
@@ -229,10 +235,18 @@
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 700;
-      background: rgba(9, 11, 22, 0.8);
+      background: rgba(9, 11, 22, 0.85);
       border: 1px solid var(--border);
       color: var(--cyan);
       letter-spacing: 0.5px;
+    }
+
+    .badge.new-badge {
+      left: 12px;
+      right: auto;
+      color: #061018;
+      background: var(--pink);
+      border-color: var(--pink);
     }
 
     .badge.pygame-badge {
@@ -284,6 +298,11 @@
       background: linear-gradient(90deg, var(--cyan), #00c4a7);
       color: #051218;
       transition: opacity 0.2s;
+    }
+
+    .play-btn.militia-btn {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #ffffff;
     }
 
     .play-btn.pygame-btn {
@@ -391,15 +410,30 @@
       <p>Browser HTML5 classics and desktop Python experiments built for fast reflexes and high scores.</p>
     </section>
 
-    <!-- Working Category Filter Buttons -->
+    <!-- Category Filter Buttons -->
     <div class="filter-bar" role="group" aria-label="Game categories">
-      <button type="button" class="filter-btn active" data-filter="all">All Games (3)</button>
-      <button type="button" class="filter-btn" data-filter="arcade">Arcade (1)</button>
+      <button type="button" class="filter-btn active" data-filter="all">All Games (4)</button>
+      <button type="button" class="filter-btn" data-filter="arcade">Arcade (2)</button>
       <button type="button" class="filter-btn" data-filter="puzzle">Puzzle (1)</button>
       <button type="button" class="filter-btn" data-filter="pygame">Pygame Desktop (1)</button>
     </div>
 
     <section class="games-grid" id="gamesGrid">
+      <!-- Neon Militia -->
+      <article class="game-card" data-category="arcade">
+        <div class="card-banner banner-militia">
+          <span class="badge new-badge">NEW</span>
+          MILITIA
+          <span class="badge" id="militiaBestBadge">BEST: 0</span>
+        </div>
+        <div class="card-body">
+          <div class="card-tag">HTML5 • Jetpack Arena Shooter</div>
+          <h2 class="card-title">Neon Militia</h2>
+          <p class="card-desc">Fly with jetpack thrusters, grab Rapid & Spread power-ups, and outmaneuver AI bots across a multi-level neon sci-fi arena.</p>
+          <a href="neon_militia.html" class="play-btn militia-btn">Play Neon Militia</a>
+        </div>
+      </article>
+
       <!-- Neon Stack -->
       <article class="game-card" data-category="arcade">
         <div class="card-banner banner-neon">
@@ -468,6 +502,7 @@
     <div class="modal-box">
       <h2>How to Play</h2>
       <ul>
+        <li><strong>Neon Militia:</strong> Use <strong>A/D</strong> to move, <strong>W/Space</strong> for jetpack thrust, and <strong>Mouse + Click</strong> to aim and fire.</li>
         <li><strong>Neon Stack:</strong> Click, tap, or press <strong>Space</strong> to drop each sliding block onto the tower.</li>
         <li><strong>Cosmic Merge:</strong> Move your cursor or finger to aim and release to merge matching planets.</li>
         <li><strong>Voice Asteroid Tunnel:</strong> Run locally with Python and control altitude with your voice.</li>
@@ -497,8 +532,11 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // 1. Load saved localStorage high scores
+      const militiaBest = localStorage.getItem('neon_militia_best') || '0';
       const neonBest = localStorage.getItem('neon_stack_best') || '0';
       const cosmicBest = localStorage.getItem('cosmic_merge_best') || '0';
+
+      document.getElementById('militiaBestBadge').textContent = `BEST: ${militiaBest}`;
       document.getElementById('neonBestBadge').textContent = `BEST: ${neonBest}`;
       document.getElementById('cosmicBestBadge').textContent = `BEST: ${cosmicBest}`;
 
@@ -523,7 +561,7 @@
         });
       });
 
-      // 3. Modal Open / Close Handlers (including Pygame button)
+      // 3. Modal Open / Close Handlers
       document.querySelectorAll('[data-open-modal]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
           const modalId = trigger.getAttribute('data-open-modal');
